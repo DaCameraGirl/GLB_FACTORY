@@ -25,10 +25,10 @@ def mat(name,color,rough=.48,metal=.08,texture=False):
 shell=mat('Peacock teal cobalt shell',(.12,.47,.54),.56,.07,True)
 rim=mat('Electric cobalt segment rims',(.025,.19,.57),.33,.18)
 coral=mat('Coral orange joint armor',(.78,.29,.13),.48,.04)
-club=mat('Calcified raptorial dactyl clubs',(.84,.64,.28),.31,.12)
+club=mat('Calcified raptorial dactyl clubs',(.48,.40,.23),.52,.08)
 cream=mat('Pearl ventral plates',(.55,.62,.51),.57,.03)
-eye=mat('Multiband mantis compound eyes',(.15,.17,.33),.19,.12)
-eye_band=mat('Equatorial eye band',(.27,.69,.62),.29,.08)
+eye=mat('Multiband mantis compound eyes',(.08,.10,.17),.36,.08)
+eye_band=mat('Equatorial eye band',(.16,.45,.42),.43,.06)
 antenna=mat('Red sensory antennules',(.65,.20,.15),.61)
 
 parts=[]
@@ -50,7 +50,7 @@ def rod(name,p0,p1,r0,r1,material,bone,segments=12):
 
 # Carapace is a continuous broad shield with layered colored shell edges.
 ball('Broad cephalothorax carapace',(-.84,0,.68),(.92,.42,.37),shell,'Body',40,24)
-ball('Dorsal carapace crest',(-1.05,0,.93),(.55,.32,.12),rim,'Body')
+ball('Dorsal carapace crest',(-1.05,0,.95),(.47,.28,.055),rim,'Body')
 ball('Armored head shield',(-1.49,0,.69),(.43,.36,.27),shell,'Body')
 ball('Pale segmented underside',(-.72,0,.40),(.66,.33,.15),cream,'Body')
 for i in range(6):
@@ -75,9 +75,9 @@ for side in [-1,1]:
 for side in [-1,1]:
     tag='Left' if side<0 else 'Right'
     y=side*.24
-    rod(tag+' eye stalk',(-1.69,y,.78),(-1.85,side*.34,1.08),.060,.040,coral,tag+'_Eye')
-    ball(tag+' mobile compound eye',(-1.88,side*.35,1.13),(.15,.125,.16),eye,tag+'_Eye')
-    ball(tag+' horizontal eye band',(-1.89,side*.35,1.12),(.153,.128,.045),eye_band,tag+'_Eye')
+    rod(tag+' eye stalk',(-1.69,y,.78),(-1.82,side*.31,1.04),.046,.031,coral,tag+'_Eye')
+    ball(tag+' mobile compound eye',(-1.84,side*.32,1.08),(.115,.095,.12),eye,tag+'_Eye')
+    ball(tag+' horizontal eye band',(-1.85,side*.32,1.07),(.118,.098,.025),eye_band,tag+'_Eye')
     for a in range(3):
         start=(-1.75,side*(.12+a*.065),.82)
         end=(-2.18-a*.10,side*(.20+a*.085),.92+a*.10)
@@ -88,10 +88,10 @@ for i in range(4):
     x=-.62+i*.45
     for side in [-1,1]:
         y=side*.34
-        mid=(x+.06,y+side*.32,.31)
-        tip=(x-.04,y+side*.55,.055)
-        rod('Pereopod coxa',(x,y,.52),mid,.082,.048,coral,'Body')
-        rod('Pereopod distal segment',mid,tip,.045,.007,cream,'Body')
+        mid=(x+.08,y+side*.28,.32)
+        tip=(x-.09,y+side*.50,.065)
+        rod('Pereopod coxa',(x,y,.52),mid,.063,.041,coral,'Body')
+        rod('Pereopod distal segment',mid,tip,.036,.006,coral,'Body')
 
 # Raptorial limbs have a folded merus and a heavy calcified striking club.
 for side in [-1,1]:
@@ -104,7 +104,7 @@ for side in [-1,1]:
     rod(tag+' folded merus',shoulder,elbow,.13,.092,coral,tag+'_Raptorial')
     ball(tag+' meral saddle',elbow,(.15,.12,.13),rim,tag+'_Raptorial')
     rod(tag+' propodus',elbow,wrist,.095,.075,shell,tag+'_Raptorial')
-    ball(tag+' calcified striking club',(-2.04,side*.60,.50),(.24,.13,.12),club,tag+'_Raptorial')
+    ball(tag+' calcified striking club',(-2.03,side*.60,.50),(.175,.095,.09),club,tag+'_Raptorial')
     for j in range(5):
         rod('Dactyl serration',(-2.14+j*.055,side*.60,.42),(-2.18+j*.055,side*.60,.36),.016,.001,club,tag+'_Raptorial',8)
 

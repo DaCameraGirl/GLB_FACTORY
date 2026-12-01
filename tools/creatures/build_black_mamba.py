@@ -24,7 +24,7 @@ def mat(name,color,rough=.7,metal=0,texture=False):
     return m
 
 skin=mat('Olive charcoal imbricate scales',(.23,.25,.19),.76,texture=True)
-belly=mat('Gray olive ventral scutes',(.43,.43,.32),.82)
+belly=mat('Gray olive ventral scutes',(.30,.33,.27),.84)
 black=mat('Black oral lining',(.015,.014,.018),.48)
 gum=mat('Dark plum gums',(.075,.026,.038),.48)
 eye=mat('Glossy dark mamba eye',(.018,.012,.009),.1)
@@ -67,9 +67,12 @@ def radius(x):
     if x < -1.8:return .14+.035*(x+2.75)/.95
     if x < 1.4:return .175+.06*math.sin((x+1.8)/3.2*math.pi)
     return max(.018,.175*(4.35-x)/2.95)
+def center_y(x):
+    fade=max(0,min(1,(x+3.55)/.9))
+    return fade*(.52*math.sin((x+3.55)*.97)+.12*math.sin((x+3.55)*2.2))
 for i in range(stations):
     x=-3.55+i/(stations-1)*7.9
-    cy=.34*math.sin((x+3.55)*.97)+.09*math.sin((x+3.55)*2.2)
+    cy=center_y(x)
     r=radius(x)
     for j in range(rings+1):
         a=j/rings*math.tau
@@ -86,25 +89,25 @@ body=mesh('Continuous tapered mamba body and head',verts,faces,skin,uv)
 # Flattened skull, pronounced supraocular brows, dark gape and lined lower jaw.
 details=[]
 for side in [-1,1]:
-    details.append(ball('Broad temporal jaw',(-2.97,side*.075,.252),(.32,.105,.07),skin))
-    details.append(ball('Bronze eye surround',(-3.13,side*.112,.337),(.069,.019,.046),iris))
-    details.append(ball('Glossy eye',(-3.15,side*.130,.34),(.043,.013,.036),eye))
-    details.append(ball('Supraocular ridge',(-3.12,side*.109,.381),(.13,.028,.018),skin))
-    details.append(ball('External naris',(-3.43,side*.052,.326),(.021,.009,.012),black))
-details.append(ball('Open black oral lining',(-3.22,0,.206),(.31,.13,.028),black))
-details.append(ball('Lower jaw with charcoal mouth',(-3.18,0,.178),(.34,.12,.036),gum))
-details.append(tube('Bifid tongue base',[(-3.39,0,.204),(-3.54,0,.202),(-3.72,0,.205)],[.017,.012,.008],tongue))
+    details.append(ball('Subtle temporal musculature',(-2.84,center_y(-2.84)+side*.09,.30),(.17,.045,.04),skin))
+    details.append(ball('Bronze eye surround',(-3.13,center_y(-3.13)+side*.112,.337),(.069,.019,.046),iris))
+    details.append(ball('Glossy eye',(-3.15,center_y(-3.15)+side*.130,.34),(.043,.013,.036),eye))
+    details.append(ball('Supraocular ridge',(-3.12,center_y(-3.12)+side*.109,.381),(.13,.028,.018),skin))
+    details.append(ball('External naris',(-3.43,center_y(-3.43)+side*.052,.326),(.021,.009,.012),black))
+details.append(ball('Open black oral lining',(-3.22,center_y(-3.22),.225),(.31,.10,.012),black))
+details.append(ball('Lower jaw with charcoal mouth',(-3.18,center_y(-3.18),.205),(.34,.10,.024),gum))
+details.append(tube('Bifid tongue base',[(-3.39,center_y(-3.39),.204),(-3.54,center_y(-3.54),.202),(-3.72,center_y(-3.72),.205)],[.017,.012,.008],tongue))
 for side in [-1,1]:
-    details.append(tube('Bifid tongue tip',[(-3.71,0,.205),(-3.81,side*.045,.209)],[.008,.001],tongue))
+    details.append(tube('Bifid tongue tip',[(-3.71,center_y(-3.71),.205),(-3.81,center_y(-3.81)+side*.045,.209)],[.008,.001],tongue))
 
 # Ventral plates are individual thin shields following the entire underside.
 scutes=[]
 for i in range(188):
     x=-3.27+i*.0385
-    cy=.34*math.sin((x+3.55)*.97)+.09*math.sin((x+3.55)*2.2)
+    cy=center_y(x)
     r=radius(x)
     if r<.035:continue
-    scutes.append(ball('Overlapping ventral scute', (x,cy,.29-r*.84),(.029,r*.78,.008),belly))
+    scutes.append(ball('Overlapping ventral scute', (x,cy,.29-r*.82),(.029,r*.73,.005),belly))
 
 # Eleven vertebrae, with weighted joints so a traveling lateral wave bends smoothly.
 arm_data=bpy.data.armatures.new('Mamba axial skeleton');arm=bpy.data.objects.new('Black_Mamba_Rig',arm_data)
@@ -160,7 +163,7 @@ stage=mat('Neutral stage',(.11,.13,.13),1)
 bpy.ops.mesh.primitive_plane_add(size=200,location=(.1,0,.005));bpy.context.object.data.materials.append(stage)
 target=Vector((.1,0,.23))
 cam_data=bpy.data.cameras.new('Portrait camera');cam=bpy.data.objects.new('Portrait camera',cam_data);bpy.context.collection.objects.link(cam)
-cam.location=(-3,-7,4.2);cam.rotation_euler=(target-Vector(cam.location)).to_track_quat('-Z','Y').to_euler()
+cam.location=(-2.4,-5.8,6.8);cam.rotation_euler=(target-Vector(cam.location)).to_track_quat('-Z','Y').to_euler()
 cam_data.type='ORTHO';cam_data.ortho_scale=8.4;bpy.context.scene.camera=cam
 for name,loc,energy,color in [('Soft key',(-4,-4,6),1100,(1,.9,.75)),('Cool rim',(3,3,5),1250,(.64,.78,1))]:
     d=bpy.data.lights.new(name,'AREA');d.energy=energy;d.shape='DISK';d.size=5;d.color=color
