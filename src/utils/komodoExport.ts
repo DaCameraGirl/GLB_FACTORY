@@ -1,4 +1,4 @@
-import { KOMODO_GLB_URL } from "../components/KomodoCanvas";
+import { KOMODO_GLB_URL } from "../components/CreatureCanvas";
 
 const JSON_CHUNK = 0x4e4f534a;
 
