@@ -52,7 +52,7 @@ claw = material('Dark horn claws', (.105, .086, .063), .51)
 eye_iris = material('Amber iris', (.31, .18, .055), .27)
 eye_black = material('Vertical black pupil', (.011, .009, .006), .16)
 eye_gloss = material('Transparent cornea tint', (.045, .033, .018), .05)
-osteoderm = material('Raised osteoderms', (.32, .30, .235), .9)
+osteoderm = material('Raised osteoderms', (.15, .16, .12), .93)
 
 
 def mesh_obj(name, verts, faces, uv=None, mat=skin):
@@ -188,19 +188,22 @@ for front,xhip in [(True,-1.12),(False,1.03)]:
                 radius=(.16 if front else .19)*(1-a)+.13*a
             path.append(p); radii.append(radius)
         leg_meshes[tag]=tube(tag+' powerful bent limb',path,radii,skin,20,2)
+        palm=uv_ball(tag+' broad metatarsal palm',(wrist[0]-.11,wrist[1],.10),(.25,.19,.075),skin,20,12)
+        leg_meshes[tag+'Palm']=palm
         toes=[]
         for digit in range(5):
-            spread=(digit-2)*.15
+            spread=(digit-2)*.072
             y=wrist[1]+spread*side
-            x=wrist[0]-.07
-            toe=tube(tag+f' digit {digit+1}',[(x,y,.125),(x-.14,y+spread*.35,.083),(x-.29,y+spread*.60,.055)], [.055,.042,.024],skin,10,.45)
-            nail=cone_between(tag+f' curved black claw {digit+1}',(x-.28,y+spread*.6,.059),(x-.40,y+spread*.74,.028),.032,.001,claw)
+            x=wrist[0]-.17+abs(digit-2)*.025
+            reach=.27-abs(digit-2)*.025
+            toe=tube(tag+f' digit {digit+1}',[(x,y,.095),(x-reach*.50,y+spread*.85,.074),(x-reach,y+spread*1.65,.050)], [.065,.051,.027],skin,12,.45)
+            nail=cone_between(tag+f' curved black claw {digit+1}',(x-reach,y+spread*1.65,.054),(x-reach-.11,y+spread*1.85,.022),.029,.001,claw)
             toes.extend([toe,nail])
         toe_objects[tag]=toes
 
 # Ventral scales are individually shaped overlapping transverse scutes.
 scutes=[]
-for i in range(0):
+for i in range(29):
     x=-1.76+i*.105
     radius=.38 if x<-.9 else .46 if x<.65 else .33
     z=.87-radius+.015
@@ -229,7 +232,7 @@ for s in [-1,1]:
 
 # Low-profile osteoderms and beadlike nuchal scales break up the silhouette.
 bumps=[]
-for row in range(0):
+for row in range(5):
     y=(row-2)*.19
     for i in range(22):
         x=-1.63+i*.125+(row%2)*.06
@@ -237,11 +240,11 @@ for row in range(0):
         ry=.56 if -.9<x<.7 else .41
         zz=.87+.44*math.sqrt(max(0,1-(y/max(ry,.01))**2))
         rr=.033+random.random()*.028
-        bumps.append(uv_ball('Irregular osteoderm',(x,y,zz),(rr*1.2,rr*.9,rr*.46),osteoderm,8,5))
+        bumps.append(uv_ball('Irregular osteoderm',(x,y,zz-.014),(rr*1.1,rr*.8,rr*.32),osteoderm,8,5))
 
 # Voxel-fuse the torso, skull, shoulders, hips and feet into one continuous hide.
 # This avoids the disconnected assembly visible in the first inspection render.
-skin_parts=[body,head,*leg_meshes.values()]
+skin_parts=[body,head,*leg_meshes.values(),*[ob for toes in toe_objects.values() for ob in toes if 'digit' in ob.name]]
 claw_objects={tag:[ob for ob in toes if 'claw' in ob.name] for tag,toes in toe_objects.items()}
 bpy.ops.object.select_all(action='DESELECT')
 for ob in skin_parts: ob.select_set(True)
@@ -358,7 +361,7 @@ plate_mats=[material('Dark olive pebbles',(.095,.087,.060),.90),
 verts=[]; faces=[]; mat_indices=[]
 plate_w={name:[] for name in body_w}
 source_vertices=list(body.data.vertices)
-chosen=random.sample(source_vertices,min(6000,len(source_vertices)))
+chosen=random.sample(source_vertices,min(10000,len(source_vertices)))
 for source in chosen:
     p=source.co; n=source.normal.normalized()
     if p.x>4.0 or (p.x<-3.25 and p.z<.78): continue
@@ -366,7 +369,7 @@ for source in chosen:
     tangent=(tangent-n*tangent.dot(n)).normalized()
     if tangent.length<.1: tangent=Vector((0,1,0))
     bitangent=n.cross(tangent).normalized()
-    radius=.009+random.random()*.008
+    radius=.011+random.random()*.010
     base=len(verts)
     verts.append(tuple(p+n*.003))
     for corner in range(6):
@@ -395,9 +398,6 @@ for ob in features:
     rigid(ob,'Jaw' if ob.name.startswith('Mandibular') else 'Head')
 for ob in scutes: rigid(ob,'Body')
 for ob in bumps: rigid(ob,'Body')
-for tag,toes in toe_objects.items():
-    for toe in toes:
-        if toe not in claw_objects[tag]: rigid(toe,tag+'_Lower')
 for tag,claws in claw_objects.items():
     for nail in claws: rigid(nail,tag+'_Lower')
 
@@ -425,6 +425,7 @@ def make_clip(name,frames,pose_fn):
         values=pose_fn(frame)
         for bn in all_bones:
             set_rot(bn,values.get(bn,(0,0,0)))
+        set_loc('Body',values.get('Body_location',(0,0,0)))
         set_loc('Tongue',values.get('Tongue_location',(0,0,0)))
     arm.animation_data.action=None
     track=arm.animation_data.nla_tracks.new()
@@ -448,7 +449,8 @@ def idle(f):
 
 def walk(f):
     p=math.tau*(f-1)/48
-    out={'Body':(0,0,.023*math.sin(2*p)),
+    out={'Body':(0,0,.016*math.sin(p)),
+         'Body_location':(0,0,.018*(1-math.cos(2*p))),
          'Neck':(0,.03*math.sin(p),0),'Head':(.018*math.sin(p),.035*math.sin(p),0),
          'Tail_01':(0,.11*math.sin(p+.4),0),'Tail_02':(0,.18*math.sin(p+1),0),
          'Tail_03':(0,.25*math.sin(p+1.5),0)}
@@ -456,8 +458,10 @@ def walk(f):
         for side,phase in [('Left',0),('Right',math.pi)]:
             tag=front+side
             offset=phase+(0 if front=='Front' else math.pi)
-            out[tag+'_Upper']=(.12*math.sin(p+offset),.05*math.sin(p+offset),.30*math.sin(p+offset))
-            out[tag+'_Lower']=(.08*math.sin(p+offset),0,-.19*max(0,math.sin(p+offset)))
+            stride=math.sin(p+offset)
+            swing=max(0,stride)
+            out[tag+'_Upper']=(.18*stride,.035*stride,.21*stride)
+            out[tag+'_Lower']=(.23*swing,0,-.14*swing-.035*(1-swing))
     return out
 
 
