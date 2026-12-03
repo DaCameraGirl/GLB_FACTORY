@@ -34,13 +34,14 @@ def setup_vse_scene(width, height, out_path):
 
 
 def add_title_text(seq, name, text, start, end, channel, loc_y, size, color=(0.95, 0.98, 1.0, 1.0)):
-    st = seq.strips.new_effect(name=name, type='TEXT', channel=channel, frame_start=start, frame_end=end)
+    st = seq.strips.new_effect(name=name, type='TEXT', channel=channel, frame_start=start, length=max(1, end - start))
     st.text = text
     st.font_size = size
     st.color = color
     st.location = (0.5, loc_y)
-    st.align_x = 'CENTER'
-    st.align_y = 'CENTER'
+    st.alignment_x = 'CENTER'
+    st.anchor_x = 'CENTER'
+    st.anchor_y = 'CENTER'
     st.use_shadow = True
     return st
 
@@ -51,7 +52,7 @@ def build_horizontal():
     seq = scene.sequence_editor
 
     # Dark underwater backdrop
-    bg = seq.strips.new_effect(name='BG', type='COLOR', channel=1, frame_start=1, frame_end=500)
+    bg = seq.strips.new_effect(name='BG', type='COLOR', channel=1, frame_start=1, length=500)
     bg.color = (0.015, 0.055, 0.095)
 
     # Opening card (40 frames)
@@ -79,7 +80,7 @@ def build_vertical():
     scene = setup_vse_scene(1080, 1920, out)
     seq = scene.sequence_editor
 
-    bg = seq.strips.new_effect(name='BG', type='COLOR', channel=1, frame_start=1, frame_end=500)
+    bg = seq.strips.new_effect(name='BG', type='COLOR', channel=1, frame_start=1, length=500)
     bg.color = (0.012, 0.048, 0.088)
 
     # Persistent top & bottom branding for 9:16 vertical showcase
