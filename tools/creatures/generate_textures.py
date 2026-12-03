@@ -30,12 +30,25 @@ base += grain[...,None]
 base -= np.exp(-((edge-.94)/.07)**2)[...,None]*.025
 save_maps(ROOT/'black_mamba',base, .39+plate*.18+grain*.5, .76-plate*.045+grain*.3)
 
-# Peacock mantis shrimp: teal to cobalt shell with warm coral segment bands.
-stripe = np.sin(y*.025 + np.sin(x*.016)*.8)
-spot = np.exp(-(((x%88)-44)**2/210 + ((y%76)-38)**2/170))
-shell = np.stack([.075+.25*np.maximum(stripe,0)+spot*.09,
-                  .39+.20*np.maximum(-stripe,0)+spot*.13,
-                  .43+.25*np.maximum(-stripe,0)+spot*.07],axis=-1)
-shell += rng.normal(0,.018,(N,N))[...,None]
-save_maps(ROOT/'mantis_shrimp',shell,.42+spot*.20+np.sin(x*.2)*.012,.58+spot*.06)
+# Peacock mantis shrimp: rich emerald-turquoise shell, iridescent cobalt/violet bands,
+# chitinous micro-pitting, and leopard-spot carapace pattern.
+u_norm = x / N
+v_norm = y / N
+stripe = np.sin(y * 0.022 + np.sin(x * 0.014) * 0.9)
+micro_ridge = np.sin(y * 0.19 + np.cos(x * 0.05) * 0.6) * 0.5 + 0.5
+# Leopard spots with pale halos
+gx = (x % 96) - 48
+gy = (y % 84) - 42
+dist = np.sqrt((gx / 24.0) ** 2 + (gy / 20.0) ** 2)
+spot_core = np.clip(1.0 - dist * 1.45, 0.0, 1.0)
+spot_halo = np.exp(-((dist - 0.85) / 0.25) ** 2)
+
+r = 0.04 + 0.14 * np.maximum(stripe, 0) + 0.10 * spot_halo - 0.03 * spot_core
+g = 0.42 + 0.24 * np.maximum(-stripe, 0) + 0.18 * spot_halo - 0.22 * spot_core
+b = 0.46 + 0.28 * np.maximum(stripe, 0) + 0.12 * spot_halo - 0.18 * spot_core
+shell = np.stack([r, g, b], axis=-1)
+shell += rng.normal(0, 0.015, (N, N))[..., None]
+height = 0.45 + 0.16 * spot_core + 0.04 * micro_ridge + rng.normal(0, 0.008, (N, N))
+roughness = 0.28 + 0.14 * (1.0 - micro_ridge) + 0.10 * spot_core
+save_maps(ROOT / 'mantis_shrimp', shell, height, roughness)
 print('Generated original creature texture maps')
